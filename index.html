@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IELTS">
+<title>IELTS Journey Tracker</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2130;--muted:#69718a;--line:#e1e5ef;--R:#2563eb;--L:#7c3aed;--W:#ea580c;--S:#0d9488;--ok:#16a34a;--bad:#dc2626;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f121a;--card:#1a1f2c;--text:#eef0f7;--muted:#9aa3ba;--line:#2a3144;--R:#60a5fa;--L:#a78bfa;--W:#fb923c;--S:#2dd4bf;--ok:#4ade80;--bad:#f87171;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:12px 12px 80px;max-width:640px;margin-inline:auto}
+h1{font-size:20px;margin:4px 2px 10px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:16px 2px 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:9}
+.tabs button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:11px;padding:4px}
+.tabs button span{display:block;font-size:22px}
+.tabs button.on{color:var(--R);font-weight:700}
+.hero{display:flex;gap:16px;align-items:center;padding:18px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#4f46e5,#7c3aed);margin-bottom:10px}
+.ring{width:92px;height:92px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.28) 0)}
+.ring span{width:72px;height:72px;border-radius:50%;background:#5b44dd;display:grid;place-items:center;font-size:20px;font-weight:700}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
+.tile b{display:block;font-size:18px}.tile small{color:var(--muted);font-size:11px}
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.qa button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 4px;color:var(--text);font:inherit;font-size:13px}
+.qa span{display:block;font-size:24px}
+.tt{font-size:20px;font-weight:700;margin:2px 0}
+
+
+.big{font-size:26px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.m{font-size:13px;color:var(--muted)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--ok)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.task{border-left:4px solid var(--R)}
+.btn{display:inline-block;margin-top:8px;padding:10px 14px;border-radius:10px;border:0;background:var(--R);color:#fff;font:inherit;font-weight:600}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}
+summary{list-style:none;padding:12px 14px;display:flex;justify-content:space-between;cursor:pointer;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary small{font-weight:400;color:var(--muted)}
+.t{padding:8px 10px;border-top:1px solid var(--line)}
+.t>span{font-size:13px;color:var(--muted);margin-left:4px}
+.sk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+.c{border:1.5px solid var(--line);border-radius:10px;padding:6px;min-height:58px;font-size:13px;cursor:pointer}
+.c b{display:block;font-size:14px}
+.c small{display:block;font-size:10px;opacity:.85}
+.c.on{color:#fff;border-color:transparent}
+.c.R.on{background:var(--R)}.c.L.on{background:var(--L)}.c.W.on{background:var(--W)}.c.S.on{background:var(--S)}
+.c input{width:100%;margin-top:2px;border:0;border-radius:5px;padding:1px 3px;font-size:12px;background:rgba(255,255,255,.92);color:#111}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-child{border-top:0}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--muted)}
+.pill.cur{background:var(--R);color:#fff}
+input.f{padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;width:100%}
+.sg{border-left:4px solid var(--W)}.sg div{padding:6px 0;border-top:1px solid var(--line);font-size:14px}.sg b+div{border-top:0}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:14px}
+.foot button{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit}
+</style>
+</head>
+<body>
+<div id="top"></div>
+<div id="view"></div>
+<nav class="tabs" id="tabs"></nav>
+<div class="foot">Saved on this device. <button id="reset">Reset all</button></div>
+<script>
+var PH=[
+{n:'Phase 1 · Foundation',bs:[9,10,11,12],g:'Learn every question type. Review each mistake. Target 30+/40.'},
+{n:'Phase 2 · Build',bs:[13,14,15,16],g:'Strict timing. Improve speed and accuracy. Target 33+/40.'},
+{n:'Phase 3 · Advance',bs:[17,18,19],g:'Exam conditions, no pauses. Fix weak question types. Target 35+/40.'},
+{n:'Phase 4 · Exam simulation',bs:[20,21],g:'Full mock at your real exam time of day. Target your goal band.'}];
+var ORDER=[];PH.forEach(function(p,pi){p.bs.forEach(function(b){ORDER.push({b:b,p:pi})})});
+var SK={R:'Reading',L:'Listening',W:'Writing',S:'Speaking'};
+var TOTAL=ORDER.length*4,DAY=864e5;
+var S={},C={};
+try{S=JSON.parse(localStorage.getItem('ij_s')||'{}');C=JSON.parse(localStorage.getItem('ij_c')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('ij_s',JSON.stringify(S));localStorage.setItem('ij_c',JSON.stringify(C))}catch(e){}}
+function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function pd(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
+function add(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x}
+function fm(d){return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})}
+if(!C.start){C.start=ds(new Date());save()}
+if(!C.band)C.band='7.5';
+var tab='home',open={};
+function hello(){var h=new Date().getHours();return '<div class="m" style="margin-top:6px">'+new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})+'</div><h1 style="font-size:26px">'+(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+' 👋</h1>'}
+function fa(k){var a=avg(k);return a===null?'–':a.toFixed(1)}
+function vHome(){
+  var s=stats(),t=nextTask(),pct=Math.round(s.done/TOTAL*100),late=s.planned-s.done,i,tt,f=0,ph=PH[PH.length-1];
+  for(i=0;i<ORDER.length&&!f;i++)for(tt=1;tt<=4;tt++)if(!core(ORDER[i].b,tt)){ph=PH[ORDER[i].p];f=1;break}
+  var pi=PH.indexOf(ph),pn=0,pt=0;ORDER.forEach(function(o){if(o.p===pi)for(var x=1;x<=4;x++){pt++;if(core(o.b,x))pn++}});
+  var st=s.el===0?'Starts '+fm(s.st):(late<=0?'On track ✓':late+' behind');
+  return '<div class="hero"><div class="ring" style="--p:'+pct+'"><span>'+pct+'%</span></div><div><div style="font-size:13px;opacity:.85">Your journey</div><div style="font-size:21px;font-weight:700">'+s.done+' / '+TOTAL+' tests</div><div style="font-size:13px;opacity:.9">Day '+s.el+' of 98 · '+st+'</div></div></div>'+
+  '<div class="card task"><div class="m">Today’s task</div><div class="tt">'+t.t+'</div><div class="m">'+t.d+'</div><button class="btn" data-go="tracker">Start →</button></div>'+
+  '<div class="g3"><div class="tile"><b>🔥 '+s.streak+'</b><small>Day streak</small></div><div class="tile"><b>'+C.band+'</b><small>Target band</small></div><div class="tile"><b>'+(s.proj?fm(s.proj):'–')+'</b><small>Predicted finish</small></div>'+
+  '<div class="tile"><b style="color:var(--R)">'+fa('R')+'</b><small>Reading avg</small></div><div class="tile"><b style="color:var(--L)">'+fa('L')+'</b><small>Listening avg</small></div><div class="tile"><b style="color:var(--W)">'+fa('W')+'</b><small>Writing band</small></div></div>'+
+  '<div class="card"><div class="row"><span><b>'+ph.n+'</b></span><b>'+pn+'/'+pt+'</b></div><div class="bar"><i style="width:'+(pn/pt*100)+'%"></i></div><div class="m">'+ph.g+'</div></div>'+
+  sug(s)+
+  '<div class="qa"><button data-go="road"><span>🗺️</span>Roadmap</button><button data-go="tracker"><span>✅</span>Tracker</button><button data-go="today"><span>📊</span>Progress</button></div>';
+}
+function core(b,t){return S[b+'-'+t+'-R']&&S[b+'-'+t+'-L']}
+function stats(){
+  var done=0,tdy=ds(new Date()),days={};
+  ORDER.forEach(function(o){for(var t=1;t<=4;t++)if(core(o.b,t))done++});
+  for(var k in S)days[S[k].d]=1;
+  var n=new Date(),streak=0,x=days[tdy]?n:add(n,-1);
+  while(days[ds(x)]){streak++;x=add(x,-1)}
+  var st=pd(C.start),el=Math.floor((new Date()-st)/DAY)+1;if(el<0)el=0;
+  var planned=Math.min(TOTAL,Math.round(el/7*4)),end=add(st,97);
+  var proj=(done>0&&el>0)?add(st,Math.ceil(el*TOTAL/done)-1):null;
+  return {done:done,tdy:!!days[tdy],streak:streak,el:el,planned:planned,end:end,proj:proj,st:st};
+}
+function nextTask(){
+  var dow=new Date().getDay(),i,t,o;
+  if(dow===0)return {t:'Rest day 😌',d:'Light vocabulary or re-read your mistake log. No full tests.'};
+  if(dow===5){for(i=0;i<ORDER.length;i++){o=ORDER[i];for(t=1;t<=4;t++)if(core(o.b,t)&&!S[o.b+'-'+t+'-W'])return {t:'Writing · Cambridge '+o.b+' Test '+t,d:'Task 1 (20 min) + Task 2 (40 min). Check against model answers.'}}return {t:'Writing practice',d:'Finish a Reading+Listening test first, then write its tasks.'}}
+  if(dow===6){for(i=0;i<ORDER.length;i++){o=ORDER[i];for(t=1;t<=4;t++)if(core(o.b,t)&&!S[o.b+'-'+t+'-S'])return {t:'Speaking · Cambridge '+o.b+' Test '+t,d:'Record Parts 1–3, listen back, then review this week’s mistakes.'}}return {t:'Speaking practice',d:'Record yourself on any Part 2 topic and review.'}}
+  for(i=0;i<ORDER.length;i++){o=ORDER[i];for(t=1;t<=4;t++)if(!core(o.b,t))return {t:'Cambridge '+o.b+' · Test '+t,d:'Listening (30 min) then Reading (60 min), timed. Log mistakes after.',b:o.b}}
+  return {t:'All core tests done 🎉',d:'Do final review of mistakes and rest well before the exam.'};
+}
+function cell(b,t,k){
+  var key=b+'-'+t+'-'+k,v=S[key],on=!!v,w=(k==='R'||k==='L');
+  return '<div class="c '+k+(on?' on':'')+'" data-k="'+key+'"><b>'+(on?'✓ ':'')+k+'</b><small>'+(on?v.d.slice(5):SK[k])+'</small>'+
+   (on?'<input type="number" inputmode="decimal" min="0" max="'+(w?40:9)+'" step="'+(w?1:.5)+'" placeholder="'+(w?'/40':'band')+'" value="'+(v.s==null?'':v.s)+'" data-s="'+key+'">':'')+'</div>';
+}
+var TIPS=['Listening: read the questions in the pause before each section, and predict the answer type (number, name, place).','Reading: spend about 20 minutes per passage. If stuck for 1 minute, skip and come back.','Do not leave any answer blank. There is no negative marking.','Reading: for True/False/Not Given, the answer must be in the text. If not, it is Not Given.','Writing Task 2: plan for 5 minutes. Use 4 paragraphs: intro, 2 body, conclusion.','Writing Task 1: always write an overview sentence. Do not give opinions.','Speaking: extend answers with a reason and an example. Avoid one-word answers.','Keep a mistake log: question type, why you missed it, the fix. Review it every Saturday.','Listening: check spelling and plurals. A wrong spelling loses the mark.','Sleep 7+ hours before test days. Memory and focus matter more than extra practice.','After each test, review every wrong answer before starting the next one.','Practise on paper at least once a week if your exam is paper-based.'];
+function avg(k){var a=[],t;ORDER.forEach(function(o){for(t=1;t<=4;t++){var v=S[o.b+'-'+t+'-'+k];if(v&&v.s!=null)a.push(v.s)}});return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
+function sug(s){
+  var L=[],late=s.planned-s.done,noW=0,noS=0,t,ar=avg('R'),al=avg('L'),aw=avg('W'),as=avg('S');
+  ORDER.forEach(function(o){for(t=1;t<=4;t++)if(core(o.b,t)){if(!S[o.b+'-'+t+'-W'])noW++;if(!S[o.b+'-'+t+'-S'])noS++}});
+  if(s.el>0&&late>0)L.push('📉 You are '+late+' test'+(late>1?'s':'')+' behind plan. Add Listening in the morning on weekdays to catch up, or use Saturday for one extra test.');
+  if(s.el>1&&s.streak===0)L.push('🔄 Your streak is 0. Restart with just one Listening section today (30 min).');
+  if(s.streak>=6)L.push('😌 '+s.streak+' days in a row. Take a lighter day so you do not burn out.');
+  if(ar!==null&&ar<30)L.push('📖 Reading average is '+ar.toFixed(1)+'/40. Re-do wrong answers and note the question type before your next test.');
+  if(al!==null&&al<30)L.push('🎧 Listening average is '+al.toFixed(1)+'/40. Try a dictation-style review of your wrong answers.');
+  if(ar!==null&&ar>=+C.band*4+2&&false)L.push('');
+  if(noW>=3)L.push('✍️ '+noW+' finished tests have no Writing. Do one extra Writing session this week.');
+  if(noS>=4)L.push('🗣️ '+noS+' finished tests have no Speaking. Record one Part 2 answer today.');
+  if(aw!==null&&aw<6)L.push('✍️ Writing average is band '+aw.toFixed(1)+'. Focus on task response and a clear overview before adding vocabulary.');
+  if(as!==null&&as<6)L.push('🗣️ Speaking average is band '+as.toFixed(1)+'. Practise fluency: speak for the full 2 minutes in Part 2.');
+  if(new Date().getHours()>=22)L.push('🌙 It is late. Sleep now and study tomorrow.');
+  var day=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/DAY);
+  L=L.slice(0,3);L.push('💡 Tip of the day: '+TIPS[day%TIPS.length]);
+  return '<div class="card sg"><b>Coach suggestions</b>'+L.map(function(x){return '<div>'+x+'</div>'}).join('')+'</div>';
+}
+function vToday(){
+  var s=stats(),t=nextTask(),pct=Math.round(s.done/TOTAL*100),late=s.planned-s.done;
+  var status=s.el===0?'Starts '+fm(s.st):(late<=0?'<span class="ok">On track ✓</span>':'<span class="bad">Behind by '+late+' test'+(late>1?'s':'')+'</span>');
+  return '<div class="card task"><div class="m">Today’s task</div><div class="big" style="font-size:20px">'+t.t+'</div><div class="m">'+t.d+'</div>'+
+   (s.tdy?'<div class="ok" style="margin-top:6px">✓ You studied today</div>':'')+
+   '<button class="btn" data-go="tracker">Open tracker</button></div>'+sug(s)+
+   '<div class="grid"><div class="card"><div class="m">Streak</div><div class="big">🔥 '+s.streak+'</div><div class="m">days</div></div>'+
+   '<div class="card"><div class="m">Plan day</div><div class="big">'+s.el+'</div><div class="m">of 98</div></div></div>'+
+   '<div class="card"><div class="row"><span>Core tests (R+L) done</span><b>'+s.done+' / '+TOTAL+'</b></div><div class="bar"><i style="width:'+pct+'%"></i></div>'+
+   '<div class="row"><span>Status</span><b>'+status+'</b></div>'+
+   '<div class="row"><span>Planned finish</span><b>'+fm(s.end)+'</b></div>'+
+   '<div class="row"><span>Predicted finish (your pace)</span><b>'+(s.proj?fm(s.proj):'–')+'</b></div></div>'+
+   '<div class="card"><div class="m">Settings</div><div class="grid" style="margin-top:6px"><div><div class="m">Start date</div><input class="f" type="date" id="st" value="'+C.start+'"></div>'+
+   '<div><div class="m">Target band</div><input class="f" type="number" id="bd" min="4" max="9" step="0.5" value="'+C.band+'"></div></div></div>';
+}
+function vRoad(){
+  var s=stats(),h='<div class="card"><b>Weekly rhythm</b>'+
+   [['Mon–Thu','1 full test per day: Listening + Reading, timed'],['Fri','Writing Task 1 & 2 of the week’s tests'],['Sat','Speaking practice + mistake review'],['Sun','Rest or light vocabulary']].map(function(r){return '<div class="row"><span>'+r[0]+'</span><span style="text-align:right">'+r[1]+'</span></div>'}).join('')+
+   '<div class="m" style="margin-top:6px">1 book per week · 13 books · 13 weeks + 1 final review week = 14 weeks (98 days)</div></div>';
+  var wk=0;
+  PH.forEach(function(p){
+    h+='<h2>'+p.n+'</h2><div class="card"><div class="m">'+p.g+'</div>';
+    p.bs.forEach(function(b){
+      var a=add(s.st,wk*7),e=add(a,6),dn=0;for(var t=1;t<=4;t++)if(core(b,t))dn++;
+      var cur=new Date()>=a&&new Date()<add(e,1);
+      h+='<div class="row"><span>Week '+(wk+1)+' · Cambridge '+b+'</span><span>'+fm(a)+' – '+fm(e)+' <span class="pill'+(cur?' cur':'')+'">'+(dn===4?'done ✓':dn+'/4')+'</span></span></div>';wk++;
+    });
+    h+='</div>';
+  });
+  var a=add(s.st,wk*7);
+  h+='<h2>Final week</h2><div class="card"><div class="row"><span>Week 14 · Review</span><span>'+fm(a)+' – '+fm(add(a,6))+'</span></div><div class="m">Redo only mistakes, practise weak question types, sleep well. No new full tests in the last 2 days. Target band: <b>'+C.band+'</b></div></div>';
+  return h;
+}
+function vTrack(){
+  var h='',pi=-1;
+  ORDER.forEach(function(o){
+    if(o.p!==pi){pi=o.p;h+='<h2>'+PH[pi].n+'</h2>'}
+    var rows='',n=0;
+    for(var t=1;t<=4;t++){if(core(o.b,t))n++;rows+='<div class="t"><span>Test '+t+'</span><div class="sk">'+cell(o.b,t,'R')+cell(o.b,t,'L')+cell(o.b,t,'W')+cell(o.b,t,'S')+'</div></div>'}
+    h+='<details data-b="'+o.b+'"'+(open[o.b]?' open':'')+'><summary>Cambridge '+o.b+'<small>'+n+'/4 R+L tests</small></summary>'+rows+'</details>';
+  });
+  return '<div class="m" style="margin:4px 2px">Tap R, L, W, S to mark done. Add score after (R/L out of 40, W/S band).</div>'+h;
+}
+function render(){
+  document.getElementById('tabs').innerHTML=[['home','🏠','Home'],['road','🗺️','Roadmap'],['tracker','✅','Tracker'],['today','📊','Progress']].map(function(x){return '<button data-tab="'+x[0]+'" class="'+(tab===x[0]?'on':'')+'"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join('');
+  document.getElementById('top').innerHTML=tab==='home'?hello():'<h1>'+({road:'Roadmap',tracker:'Tracker',today:'Progress & settings'})[tab]+'</h1>';
+  document.getElementById('view').innerHTML=tab==='home'?vHome():tab==='today'?vToday():tab==='road'?vRoad():vTrack();
+}
+document.addEventListener('click',function(e){
+  var g=e.target.closest('[data-tab],[data-go]');
+  if(g){tab=g.dataset.tab||g.dataset.go;render();window.scrollTo(0,0);return}
+  var d=e.target.closest('summary');
+  if(d){open[d.parentNode.dataset.b]=!d.parentNode.open;return}
+  if(e.target.tagName==='INPUT')return;
+  var c=e.target.closest('.c');if(!c)return;
+  var k=c.dataset.k;
+  document.querySelectorAll('details').forEach(function(x){open[x.dataset.b]=x.open});
+  if(S[k])delete S[k];else S[k]={d:ds(new Date()),s:null};
+  save();render();
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='st'&&t.value){C.start=t.value;save();render();return}
+  if(t.id==='bd'){C.band=t.value||'7.5';save();return}
+  var k=t.dataset.s;if(!k||!S[k])return;
+  var v=parseFloat(t.value);S[k].s=isNaN(v)?null:v;save();
+});
+document.getElementById('reset').onclick=function(){if(confirm('Clear all progress?')){S={};C={start:ds(new Date()),band:'7.5'};save();render()}};
+render();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body>
+</html>
